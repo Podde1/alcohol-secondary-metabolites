@@ -1,0 +1,219 @@
+########## NAME
+alcohol_model_UAC_EtG_EtS_11
+
+########## METADATA
+time_unit = m
+
+########## MACROS
+
+########## STATES
+// gastric emptying
+d/dt(Vol_Stomach) = + vol_drink_per_time - r_Vol_emptying // L
+
+// Liquid kcal
+d/dt(Kcal_Liquid) = + vol_drink_per_time*kcal_liquid_per_vol //- r_Kcal_clearance                                     // kcal [ L * kcal/L = kcal]
+d/dt(Kcal_remain) = + vol_drink_per_time*kcal_liquid_per_vol - r_Vol_emptying*mem_kcal_liquid_per_vol               // kcal [ L * kcal/L = kcal]
+d/dt(KcalEtOH_Liquid) = + vol_drink_per_time*kcalEtOH_liquid_per_vol //- r_KcalEtOH_clearance                         // kcal [ L * kcal/L = kcal]
+d/dt(KcalEtOH_remain) = + vol_drink_per_time*kcalEtOH_liquid_per_vol - r_Vol_emptying*mem_kcalEtOH_liquid_per_vol   // kcal [ L * kcal/L = kcal]
+
+d/dt(mem_kcal_liquid_per_vol) = 0
+d/dt(mem_kcalEtOH_liquid_per_vol) = 0
+
+// solid kcal
+d/dt(max_Kcal_Solid) = 0
+d/dt(Kcal_Solid) = - r_digestion
+
+// Gastric conc
+d/dt(EtOH_Pool) = + r_poolIn*Vol_Stomach - r_poolOut                    //mg
+d/dt(Stomach_Conc) = r_drinkEtOH - r_poolIn + r_poolOut/Vol_Stomach // mg/dL
+
+// intestines
+d/dt(Mass_EtOH_Intestines) = + r_Vol_emptying*Stomach_Conc - r_EtOH_uptake - r_Intestines_Elimination          // mg
+
+// Blood and metabolites 
+d/dt(Blood_Conc_Art)  =  + (r_EtOH_uptake/V_Blood_Art) - r_circulation         //mg/dL 
+d/dt(Blood_Conc_Ven)  =  + r_circulation*(V_Blood_Art/V_Blood_Ven) - r_Tissue_Ven - r_Liver - r_urine*(V_Kidney/V_Blood_Ven)         //mg/dL 
+d/dt(Tissue_Conc) =  r_Tissue_Ven*(V_Blood_Ven/V_Tissue)
+d/dt(Liver_Conc)  =  r_Liver*(V_Blood_Ven/V_Liver) - r_EtOH_Elimination - r_EtG - r_EtS             //mg/dL 
+
+d/dt(Plasma_acetate) = + r_EtOH_Elimination - r_acetate                  //mg/dL  
+
+d/dt(Urine_Conc) = r_urine - r_urine_clearance
+d/dt(EtG) = r_EtG*(V_Liver/V_Blood_Ven) - (EtG-Tissue_EtG)- r_EtG_clearance
+d/dt(Tissue_EtG) = (EtG-Tissue_EtG)*(V_Blood_Ven/(0.1*V_Tissue))
+d/dt(EtS) = r_EtS*(V_Liver/V_Blood_Ven) - (EtS-Tissue_EtS) - r_EtS_clearance
+d/dt(Tissue_EtS) = (EtS-Tissue_EtS)*(V_Blood_Ven/(0.1*V_Tissue))
+
+d/dt(PEth) = r_PEth - r_PEth_bound + r_PEth_release - r_PEth_clearance 
+d/dt(PEth_Bound) =  r_PEth_bound - r_PEth_release
+
+d/dt(time_elapsed)=1
+
+
+Vol_Stomach(0) = 0.001
+Kcal_Liquid(0) = 0
+Kcal_remain(0)=0
+KcalEtOH_Liquid(0) = 0
+KcalEtOH_remain(0)=0
+mem_kcal_liquid_per_vol(0) = 0
+mem_kcalEtOH_liquid_per_vol(0) = 0
+max_Kcal_Solid(0) = 0
+Kcal_Solid(0) = 0
+EtOH_Pool(0) = 0
+Stomach_Conc(0) = 0
+Mass_EtOH_Intestines(0) = 0
+Blood_Conc_Art(0)=0
+Blood_Conc_Ven(0)=0
+Tissue_Conc(0) = 0
+Liver_Conc(0)=0
+Plasma_acetate(0) = 0
+Urine_Conc(0) = 0
+EtG(0) = 0
+EtS(0) = 0
+Tissue_EtG(0) = 0
+Tissue_EtS(0) = 0
+PEth(0) = 0
+PEth_Bound(0) = 0
+time_elapsed(0) = 0
+
+########## PARAMETERS
+k_speed1 = 1
+k_speed3 = 1
+k_speed4 = 1
+
+// gastric (nr 1)
+VmaxGastric = 1
+KmGastric  = 1
+k_kcalscaling = 1
+k_kcalEtOHscaling = 1
+k_kcalClearance = 1
+
+k_poolIn = 1
+k_poolOut = 1
+
+// intestines (nr 10)
+k_EtOHuptake  = 1
+k_IntestinesElimination  = 1
+
+// Blood and metabolites (nr 12)
+VmaxADH1   = 1
+VmaxCYP2E1 = 1
+KmADH1     = 1
+KmCYP2E1   = 1
+
+k_food_clearance = 1
+
+// metabolites (nr 18)
+k_acetate = 1
+
+k_urine = 1
+k_urine_clearance = 1
+
+VmaxEtG = 1
+KmEtG = 1
+VmaxEtS = 1
+KmEtS = 1
+
+k_EtG_clearance = 1
+k_EtS_clearance = 1
+
+k_PEth = 1
+k_PEth_clearance = 1
+k_PEth_bind = 1
+k_PEth_release = 1
+
+########## VARIABLES
+SS_vol = 0.001
+
+V_Liver = 15
+V_Kidney = 5.2 // dL (for both kidneys)
+V_Blood = ((1-sex)*(0.3561 * height^3 + 0.03308 * weight + 0.1833) + sex*(0.3669 * height^3 + 0.03219 * weight + 0.6041))*10 // dL     Nadler's Equation for total blood volume
+V_Blood_Ven = 0.85*V_Blood
+V_Blood_Art = 0.15*V_Blood
+TBW = ( (1-sex)*((-2.097+0.1069*(height*100)+0.2466*weight)/(0.84*weight)) + sex*((2.447-0.09516*age+0.1074*(height*100)+0.3362*weight)/(0.84*weight)) )*weight*10 // rho factor [L/kg] source Watson et.al 10.15288/jsa.1981.42.547, found in Meskel et.al. 10.1016/j.forsciint.2018.10.033 
+V_Tissue = TBW - V_Blood - V_Liver - V_Kidney
+
+conc_drink = (EtOH_conc*789.1*10) // mg/L
+
+kcalEtOH_liquid_per_vol = (conc_drink/1000)*7 // mg->g, 7 kcal/g -> kcal/L
+
+kcal_solid_vol = max(1,Kcal_Solid)/(4*1000) // 4kcal/g assumes 1g/ml, 1000 scales ml--> LL 
+
+vADH1 = VmaxADH1*(Liver_Conc/( KmADH1 + Liver_Conc)) 
+vCYP2E1 = (VmaxCYP2E1*Liver_Conc/( KmCYP2E1 + Liver_Conc))  
+
+
+// Model reactions
+kcal_effect = exp( -Kcal_Liquid/k_kcalscaling - KcalEtOH_Liquid/k_kcalEtOHscaling)
+r_Vol_emptying = VmaxGastric*( (Vol_Stomach-SS_vol)/((Vol_Stomach-SS_vol) + KmGastric) ) * kcal_effect  // * (1 + carbonated*k_carbonation)
+r_Kcal_clearance = Kcal_Liquid*k_kcalClearance
+r_KcalEtOH_clearance = KcalEtOH_Liquid*k_kcalClearance
+
+r_digestion = (max_Kcal_Solid * 1.88 * 0.010* (0.010*max(0, time_elapsed))^0.86  * exp(-(0.010*max(0, time_elapsed))^1.86))    // doi: 10.1016/S0002-9270(00)00868-6
+
+r_poolIn  = gt(Vol_Stomach, 2*SS_vol) * gt(Kcal_Solid, 1e-3) * max(0, (Stomach_Conc - EtOH_Pool/kcal_solid_vol) * k_poolIn)
+r_poolOut =  gt(Vol_Stomach, 2*SS_vol) * gt(Kcal_Solid, 1e-3) * EtOH_Pool * k_poolOut
+
+r_drinkEtOH = (conc_drink - Stomach_Conc)*(vol_drink_per_time/Vol_Stomach)
+
+r_EtOH_uptake = Mass_EtOH_Intestines*k_EtOHuptake 
+r_Intestines_Elimination = Mass_EtOH_Intestines*k_IntestinesElimination
+
+r_EtOH_Elimination  = (vADH1 + vCYP2E1)*( 1 + k_food_clearance*gt(Kcal_Solid, 1e-3))
+r_Liver = k_speed1*(Blood_Conc_Ven-Liver_Conc)
+r_Tissue_Ven = k_speed3*(Blood_Conc_Ven-Tissue_Conc)
+r_circulation = k_speed4*(Blood_Conc_Art-Blood_Conc_Ven)
+r_acetate = Plasma_acetate*k_acetate
+
+r_urine = Blood_Conc_Ven*k_urine
+r_urine_clearance = Urine_Conc*k_urine_clearance
+
+r_EtG = VmaxEtG*(Liver_Conc/(Liver_Conc + KmEtG))
+r_EtS = VmaxEtS*(Liver_Conc/(Liver_Conc + KmEtS))
+r_EtG_clearance = k_EtG_clearance*EtG
+r_EtS_clearance = k_EtS_clearance*EtS
+
+r_PEth = k_PEth*Blood_Conc_Ven
+r_PEth_clearance = k_PEth_clearance*PEth
+r_PEth_bound = k_PEth_bind*PEth
+r_PEth_release = max(0, k_PEth_release*( PEth_Bound - PEth ))
+
+########## FUNCTIONS
+
+########## EVENTS
+event1 = gt(vol_drink_per_time, 0), Kcal_Liquid, Kcal_remain, Kcal_remain, 0, KcalEtOH_Liquid, KcalEtOH_remain, KcalEtOH_remain, 0, mem_kcal_liquid_per_vol, kcal_liquid_per_vol, mem_kcalEtOH_liquid_per_vol, kcalEtOH_liquid_per_vol
+kcal_event = gt(kcal_solid, 0), max_Kcal_Solid, kcal_solid+Kcal_Solid, Kcal_Solid, kcal_solid+Kcal_Solid, time_elapsed, 0 
+event_kcal2 = le(Kcal_Solid, 0), Kcal_Solid, 0, max_Kcal_Solid, 0, EtOH_Pool, 0
+
+########## OUTPUTS
+
+########## INPUTS
+EtOH_conc           = EtOH_conc                     @ 0
+vol_drink_per_time  = vol_drink_per_time            @ 0
+kcal_liquid_per_vol = kcal_liquid_per_vol           @ 0
+kcal_solid          = kcal_solid                    @ 0
+drink_length        = drink_length                  @ 0
+
+sex                 = sex                           @ 1       // male=1, female=0
+weight              = weight                        @ 104     // Kg
+height              = height                        @ 1.85    // m
+age                 = age                           @ 25      // years
+
+carbonated          = carbonated                    @ 0       // true-false
+
+########## FEATURES
+
+Blood alcohol concentration = Blood_Conc_Ven   // mg/dL
+Acetate in plasma = Plasma_acetate/10.2                              //mg/dL --> mM
+Breath alcohol concentration (g/210L) = 0.840*(Blood_Conc_Art/1000) + 0.00367                // BrAC [g/210L = 0.840*BAC[g/dL]+0.00367 => 1e-3*g/dL]
+Breath alcohol concentration = ( 0.840*(Blood_Conc_Art/1000) + 0.00367 )    // g/L [g/210L * 1/210 * 2100 = g/L * 2100 = g/L * scale] // 10 cause Blood_Conc is in /dL and needs to be scaled up to /L
+
+EtOH = Blood_Conc_Ven   // mg/dL
+Acetate = Plasma_acetate/10.2                              //mg/dL --> mM
+BrAC_g_210L = 0.840*(Blood_Conc_Art/1000) + 0.00367                // BrAC [g/210L = 0.840*BAC[g/dL]+0.00367 => 1e-3*g/dL]
+BrAC = ( 0.840*(Blood_Conc_Art/1000) + 0.00367 )    // g/dL BAC equals g/210L BrAC 
+Gastric volume = Vol_Stomach*1000   // L->mL
+PEth = PEth
+UAC = Urine_Conc    // mg/dL
+EtG = EtG
+EtS = EtS

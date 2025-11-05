@@ -1,0 +1,240 @@
+########## NAME
+alcohol_model_UAC_EtG_EtS_17
+
+########## METADATA
+time_unit = m
+
+########## MACROS
+
+########## STATES
+// gastric emptying
+d/dt(Vol_Stomach) = + vol_drink_per_time - r_Vol_emptying // L
+
+// Liquid kcal
+d/dt(Kcal_Liquid) = + vol_drink_per_time*kcal_liquid_per_vol                                                            // kcal [ L * kcal/L = kcal]
+d/dt(Kcal_remain) = + vol_drink_per_time*kcal_liquid_per_vol - r_Vol_emptying*stomach_kcal_liquid_per_vol               // kcal [ L * kcal/L = kcal]
+d/dt(KcalEtOH_Liquid) = + vol_drink_per_time*kcalEtOH_liquid_per_vol                                                    // kcal [ L * kcal/L = kcal]
+d/dt(KcalEtOH_remain) = + vol_drink_per_time*kcalEtOH_liquid_per_vol - r_Vol_emptying*stomach_kcalEtOH_liquid_per_vol   // kcal [ L * kcal/L = kcal]
+
+// solid kcal
+d/dt(max_Kcal_Solid) = 0
+d/dt(Kcal_Solid) = - r_digestion
+
+// Gastric conc
+d/dt(EtOH_Pool) = + r_poolIn*Vol_Stomach - r_poolOut                    //mg
+d/dt(Stomach_Conc) = r_drinkEtOH - r_poolIn + r_poolOut/Vol_Stomach // mg/dL
+
+// intestines
+d/dt(Mass_EtOH_Intestines) = + r_Vol_emptying*Stomach_Conc - r_EtOH_uptake          // mg
+
+// Blood and metabolites
+d/dt(Blood_Conc_Central)  =  + (r_EtOH_uptake/V_Blood_Central) - r_circulation         //mg/dL 
+d/dt(Blood_Conc_Peripheral)  =  + r_circulation*(V_Blood_Central/V_Blood_Peripheral) - r_Tissue_Peripheral - r_Liver + (- r_urine_minimal_mass - r_urine)/V_Blood_Peripheral         //mg/dL 
+d/dt(Tissue_Conc) =  r_Tissue_Peripheral*(V_Blood_Peripheral/V_Tissue)
+d/dt(Liver_Conc)  =  r_Liver*(V_Blood_Peripheral/V_Liver) - r_EtOH_Elimination - r_EtG - r_EtS             //mg/dL 
+
+d/dt(Plasma_acetate) = + r_EtOH_Elimination - r_acetate                  //mg/dL  
+
+d/dt(Tissue_extra_water) = r_Vol_emptying*10 - r_Tissue_urine - r_water_elimination   //dL
+d/dt(Vasopressin) = r_vasopressin_influx - r_vasopressin_clearance
+
+d/dt(Urine_Mass_EtOH) = r_urine_minimal_mass + r_urine         // mg
+d/dt(Urine_Volume) = r_urine_minimal_vol + r_Tissue_urine     // dL
+d/dt(EtG) = r_EtG*(V_Liver/V_Blood_Peripheral) - r_EtG_urine - r_EtG_clearance
+d/dt(Urine_Mass_EtG) = r_EtG_urine*V_Blood_Peripheral
+d/dt(EtS) = r_EtS*(V_Liver/V_Blood_Peripheral) - r_EtS_urine - r_EtS_clearance
+d/dt(Urine_Mass_EtS) = r_EtS_urine*V_Blood_Peripheral
+
+d/dt(PEth) = r_PEth - r_PEth_bound + r_PEth_release - r_PEth_clearance 
+d/dt(PEth_Bound) =  r_PEth_bound - r_PEth_release
+
+d/dt(time_elapsed)=1
+
+
+Vol_Stomach(0)           = SS_vol
+Kcal_Liquid(0)           = 0
+Kcal_remain(0)           = 0
+KcalEtOH_Liquid(0)       = 0
+KcalEtOH_remain(0)       = 0
+max_Kcal_Solid(0)        = 0
+Kcal_Solid(0)            = 0
+EtOH_Pool(0)             = 0
+Stomach_Conc(0)          = 0
+Mass_EtOH_Intestines(0)  = 0
+Blood_Conc_Central(0)    = 0
+Blood_Conc_Peripheral(0) = 0
+Tissue_Conc(0)           = 0
+Liver_Conc(0)            = 0
+Plasma_acetate(0)        = 0
+Tissue_extra_water(0)    = 0
+Vasopressin(0)           = 1
+Urine_Mass_EtOH(0)       = 0
+Urine_Volume(0)          = SS_vol
+EtG(0)                   = 0
+EtS(0)                   = 0
+Urine_Mass_EtG(0)        = 0
+Urine_Mass_EtS(0)        = 0
+PEth(0)                  = 0
+PEth_Bound(0)            = 0
+time_elapsed(0)          = 0
+
+########## PARAMETERS
+k_speed1                = 0.4836459883999459
+k_speed3                = 0.6142610231428615
+k_speed4                = 2.7412077164896984
+VmaxGastric             = 0.1289470993458966     // gastric (nr 4) 
+KmGastric               = 0.8609587076706133
+k_kcalscaling           = 186.9440427408029
+k_kcalEtOHscaling       = 29938.230927692795
+k_poolIn                = 0.044932566303490525
+k_poolOut               = 3.5194855780156424e-05
+k_EtOHuptake            = 0.03426048401941928     // intestines (nr 10)
+VmaxADH1                = 6.971610320971227       // Blood and metabolites (nr 11)
+VmaxCYP2E1              = 0.03825579129310067
+KmADH1                  = 1.1695142362737547
+KmCYP2E1                = 41.2960311146822
+k_food_clearance        = 0.17468702256089555
+k_acetate               = 1.027800898589879        // metabolites (nr 16)
+k_blood_plasma_ratio    = 0.7
+VmaxEtG                 = 2.8911549059643757
+KmEtG                   = 98337.20193389566
+VmaxEtS                 = 0.012426029835031417
+KmEtS                   = 274.21888564131393
+k_EtG_urine             = 0.002641816757612214
+k_EtS_urine             = 0.02110880972896508
+k_PEth                  = 26476.692084457474
+k_PEth_clearance        = 352.9580413213769
+k_PEth_bind             = 27127.71687481163
+k_PEth_release          = 0.0043757485740294555
+
+k_EtG_clearance         = 1
+k_EtS_clearance         = 1
+
+k_urine_water           = 1
+k_basal_vasopressin     = 1
+k_vasopressin_BAC       = 1
+k_clearance_vasopressin = 1
+
+########## VARIABLES
+SS_vol = 0.001
+
+V_Liver = (18.51 * weight + 191.8)/100  // [ml/100]=dL Vauthey formula 10.1053/jlts.2002.31654
+V_Blood = ((1-sex)*(0.3561 * height^3 + 0.03308 * weight + 0.1833) + sex*(0.3669 * height^3 + 0.03219 * weight + 0.6041))*10 // dL     Nadler's Equation for total blood volume
+V_Blood_Peripheral = 0.85*V_Blood
+V_Blood_Central = 0.15*V_Blood
+V_Plasma_Peripheral = k_blood_plasma_ratio*V_Blood_Peripheral    // k_blood_plasma_ratio is the factor of "accessible" water for EtOH - hemocrit values https://www.ncbi.nlm.nih.gov/books/NBK259/
+
+TBW = ( (1-sex)*((-2.097+0.1069*(height*100)+0.2466*weight)/(0.84*weight)) + sex*((2.447-0.09516*age+0.1074*(height*100)+0.3362*weight)/(0.84*weight)) )*weight*10 // rho factor [L/kg] source Watson et.al 10.15288/jsa.1981.42.547, found in Meskel et.al. 10.1016/j.forsciint.2018.10.033 
+V_Tissue = TBW - V_Blood - V_Liver + Tissue_extra_water
+
+conc_drink = (EtOH_conc*789.1*10) // mg/L
+
+kcalEtOH_liquid_per_vol = (conc_drink/1000)*7 // mg->g, 7 kcal/g -> kcal/L
+
+kcal_solid_vol = max(1,Kcal_Solid)/(4*1000) // 4kcal/g assumes 1g/ml, 1000 scales ml--> LL 
+
+vADH1 = VmaxADH1*(Liver_Conc/( KmADH1 + Liver_Conc)) 
+vCYP2E1 = (VmaxCYP2E1*Liver_Conc/( KmCYP2E1 + Liver_Conc))  
+
+stomach_kcal_liquid_per_vol     = Kcal_remain/Vol_Stomach
+stomach_kcalEtOH_liquid_per_vol = KcalEtOH_remain/Vol_Stomach
+
+// Model reactions
+kcal_effect = exp( -Kcal_Liquid/k_kcalscaling - KcalEtOH_Liquid/k_kcalEtOHscaling)
+r_Vol_emptying = VmaxGastric*( (Vol_Stomach-SS_vol)/((Vol_Stomach-SS_vol) + KmGastric) ) * kcal_effect
+
+r_digestion = (max_Kcal_Solid * 1.88 * 0.010* (0.010*max(0, time_elapsed))^0.86  * exp(-(0.010*max(0, time_elapsed))^1.86))    // doi: 10.1016/S0002-9270(00)00868-6
+
+r_poolIn  = gt(Vol_Stomach, 2*SS_vol) * max(0, (Stomach_Conc - EtOH_Pool/kcal_solid_vol) * k_poolIn)
+r_poolOut =  gt(Vol_Stomach, 2*SS_vol) * EtOH_Pool * k_poolOut
+
+r_drinkEtOH = (conc_drink - Stomach_Conc)*(vol_drink_per_time/Vol_Stomach)
+
+r_EtOH_uptake = Mass_EtOH_Intestines*k_EtOHuptake 
+
+r_EtOH_Elimination  = (vADH1 + vCYP2E1)*( 1 + k_food_clearance*gt(Kcal_Solid, 1e-3))
+r_Liver = k_speed1*(Blood_Conc_Peripheral-Liver_Conc)
+r_Tissue_Peripheral = k_speed3*(Blood_Conc_Peripheral-Tissue_Conc)
+r_circulation = k_speed4*(Blood_Conc_Central-Blood_Conc_Peripheral)
+r_acetate = Plasma_acetate*k_acetate
+
+r_urine_minimal_vol  = 0.01 // [dL] 1mL is minimal urine production per min
+r_urine_minimal_mass = r_urine_minimal_vol*Blood_Conc_Peripheral // [mg] 
+r_Tissue_urine       = (Tissue_extra_water/Vasopressin)*k_urine_water // [dL]
+r_water_elimination  = gt(Tissue_extra_water, 0)*(0.00347 + 0.00278 + 0.00139)  // perspiration  [5dL/day] + respiration [4 dL/day] + feces [2 dL/day]   https: //www.sciencedirect.com/topics/biochemistry-genetics-and-molecular-biology/plasma-loss - 4 What are the sources and daily amounts of water gain and loss?
+
+r_urine = r_Tissue_urine*( (Blood_Conc_Peripheral*V_Blood_Peripheral)/V_Plasma_Peripheral )  // [mg] rescale from BAC to plasma conc
+
+r_vasopressin_influx = k_basal_vasopressin/(1 + k_vasopressin_BAC*Blood_Conc_Peripheral)
+r_vasopressin_clearance = Vasopressin*k_clearance_vasopressin
+
+r_EtG = VmaxEtG*(Liver_Conc/(Liver_Conc + KmEtG))
+r_EtS = VmaxEtS*(Liver_Conc/(Liver_Conc + KmEtS))
+r_EtG_urine = k_EtG_urine*EtG
+r_EtS_urine = k_EtS_urine*EtS
+
+r_EtG_clearance = k_EtG_clearance*EtG
+r_EtS_clearance = k_EtS_clearance*EtS
+
+r_PEth = k_PEth*Blood_Conc_Peripheral
+r_PEth_clearance = k_PEth_clearance*PEth
+r_PEth_bound = k_PEth_bind*PEth
+r_PEth_release = max(0, k_PEth_release*( PEth_Bound - PEth ))
+
+########## FUNCTIONS
+
+########## EVENTS
+new_drink = gt(vol_drink_per_time, 0), Kcal_Liquid, Kcal_remain, KcalEtOH_Liquid, KcalEtOH_remain
+new_meal = gt(meal_kcal, 0), max_Kcal_Solid, meal_kcal+Kcal_Solid, Kcal_Solid, meal_kcal+Kcal_Solid, time_elapsed, 0 
+food_digested = le(Kcal_Solid, 1e-3), Kcal_Solid, 0, max_Kcal_Solid, 0, EtOH_Pool, 0
+urinate = gt(urinate, 0), Urine_Volume, SS_vol, Urine_Mass_EtOH, SS_vol*(Urine_Mass_EtOH/Urine_Volume), Urine_Mass_EtG, SS_vol*(Urine_Mass_EtG/Urine_Volume), Urine_Mass_EtS, SS_vol*(Urine_Mass_EtS/Urine_Volume)
+
+########## OUTPUTS
+
+########## INPUTS
+EtOH_conc           = EtOH_conc                     @ 0
+vol_drink_per_time  = vol_drink_per_time            @ 0
+kcal_liquid_per_vol = kcal_liquid_per_vol           @ 0
+meal_kcal           = kcal_solid                    @ 0
+
+sex                 = sex                           @ 1       // male=1, female=0
+weight              = weight                        @ 104     // Kg
+height              = height                        @ 1.85    // m
+age                 = age                           @ 25      // years
+
+urinate             = urinate                       @ 0
+
+########## FEATURES
+
+Blood alcohol concentration = Blood_Conc_Peripheral   // mg/dL
+Acetate in plasma = Plasma_acetate/10.2                              //mg/dL --> mM
+Breath alcohol concentration (g/210L) = 0.840*(Blood_Conc_Central/1000) + 0.00367                // BrAC [g/210L = 0.840*BAC[g/dL]+0.00367 => 1e-3*g/dL]
+Breath alcohol concentration = ( 0.840*(Blood_Conc_Central/1000) + 0.00367 )    // g/L [g/210L * 1/210 * 2100 = g/L * 2100 = g/L * scale] // 10 cause Blood_Conc is in /dL and needs to be scaled up to /L
+
+EtOH = Blood_Conc_Peripheral   // mg/dL
+Acetate = Plasma_acetate/10.2                              //mg/dL --> mM
+BrAC_g_210L = 0.840*(Blood_Conc_Central/1000) + 0.00367                // BrAC [g/210L = 0.840*BAC[g/dL]+0.00367 => 1e-3*g/dL]
+BrAC = ( 0.840*(Blood_Conc_Central/1000) + 0.00367 )    // g/dL BAC equals g/210L BrAC 
+Gastric volume = Vol_Stomach*1000   // L->mL
+PEth = PEth
+UAC = (Urine_Mass_EtOH/Urine_Volume)    // mg/dL
+EtG = EtG
+EtS = EtS
+UEtG = (Urine_Mass_EtG/Urine_Volume)
+UEtS = (Urine_Mass_EtS/Urine_Volume)
+
+Tissue_Conc = Tissue_Conc
+
+// trouble shooting
+KcalEtOH_Liquid = KcalEtOH_Liquid
+KcalEtOH_remain = KcalEtOH_remain
+Kcal_Liquid = Kcal_Liquid
+Kcal_remain = Kcal_remain
+
+Kcal_effect = exp( -Kcal_Liquid/k_kcalscaling)
+KcalEtOH_effect = exp( -KcalEtOH_Liquid/k_kcalEtOHscaling)
+
+totalKcal_effect = exp( -Kcal_Liquid/k_kcalscaling - KcalEtOH_Liquid/k_kcalEtOHscaling)
+
+Urine_Volume = Urine_Volume
+Urine_Mass_EtOH = Urine_Mass_EtOH

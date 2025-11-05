@@ -1,0 +1,16 @@
+[project]
+name = "alcohol-additional-metabolites"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "ipykernel>=7.0.1",
+    "ipython>=8.37.0",
+    "matplotlib>=3.10.7",
+    "numpy>=2.2.6",
+    "pandas>=2.3.3",
+    "scipy>=1.15.3",
+    "sund>=2.0.1",
+    "tqdm>=4.67.1",
+]
