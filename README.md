@@ -55,19 +55,27 @@ Thirdly, we also include a python notebook that contains the results of the arti
 
 ## How to cite
 
-Citation instructions will be added once the project is published.
-
-<!-- If you use this model, please cite as:
+If you use this model, please cite as:
 
 ```text
-
+Podéus, H., Simonsson, C., Jakobsson, G., Kronstrand, R., Nyman, E., Lövfors, W. & Cedersund, G. A digital twin framework for forensic reconstruction of alcohol intake via fast and slow metabolite kinetics. Sci. Rep. 16, 9336 (2026). https://doi.org/10.1038/s41598-026-44093-4
 ```
 
 Or use the following bibtex entry:
 
 ```bibtex
-
-``` -->
+@article{podeus2026digital,
+  title   = {A digital twin framework for forensic reconstruction of alcohol intake via fast and slow metabolite kinetics},
+  author  = {Pod{\'e}us, Henrik and Simonsson, Christian and Jakobsson, Gerd and Kronstrand, Robert and Nyman, Elin and L{\"o}vfors, William and Cedersund, Gunnar},
+  journal = {Scientific Reports},
+  volume  = {16},
+  number  = {1},
+  pages   = {9336},
+  year    = {2026},
+  doi     = {10.1038/s41598-026-44093-4},
+  url     = {https://doi.org/10.1038/s41598-026-44093-4}
+}
+```
 
 ## Project navigation
 
